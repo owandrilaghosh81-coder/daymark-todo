@@ -15,6 +15,7 @@ Open `index.html` in a modern browser. No server, installation, build step, or e
 - Add tasks, mark them complete, or delete them.
 - Start with three example tasks on first use.
 - Track completion with a progress indicator and clear completed tasks.
+- Meet a floating sprout buddy that cheers when every task is done.
 - Save tasks in the browser's `localStorage`.
 - Follow the system light or dark color preference.
 - Respect reduced-motion preferences.
