@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f5">
+  <title>Daymark — A little more done</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --page: #f6f7f5;
+      --surface: #fff;
+      --ink: #20251f;
+      --muted: #858b83;
+      --line: #e9ece7;
+      --accent: #5d785f;
+      --accent-strong: #48624a;
+      --accent-wash: #eef3ed;
+      --shadow: 0 18px 55px rgb(34 46 34 / 7%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #171b18;
+        --surface: #202622;
+        --ink: #edf1ec;
+        --muted: #9ba49b;
+        --line: #333b35;
+        --accent: #9db79b;
+        --accent-strong: #bfd3bd;
+        --accent-wash: #2b382d;
+        --shadow: 0 18px 55px rgb(0 0 0 / 20%);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 48px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgb(219 229 214 / 42%), transparent 42rem),
+        var(--page);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .app {
+      width: min(100%, 480px);
+      padding: 30px 30px 20px;
+      border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      animation: arrive 500ms cubic-bezier(.2,.75,.25,1) both;
+    }
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--accent-strong);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      width: 25px;
+      height: 25px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--accent-wash);
+    }
+    .date {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 550;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 7vw, 32px);
+      line-height: 1.15;
+      letter-spacing: -.045em;
+      font-weight: 650;
+    }
+    .subtitle {
+      margin: 8px 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .progress-card {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 21px;
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: color-mix(in srgb, var(--accent-wash) 42%, var(--surface));
+    }
+    .progress-ring {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      transform: rotate(-90deg);
+    }
+    .ring-track, .ring-value {
+      fill: none;
+      stroke-width: 3;
+    }
+    .ring-track { stroke: var(--line); }
+    .ring-value {
+      stroke: var(--accent);
+      stroke-linecap: round;
+      stroke-dasharray: 88;
+      stroke-dashoffset: 88;
+      transition: stroke-dashoffset 420ms ease;
+    }
+    .progress-copy { min-width: 0; }
+    .progress-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .progress-caption {
+      margin: 1px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 2px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 58px;
+      padding: 8px 3px;
+      border-bottom: 1px solid var(--line);
+      animation: task-in 260ms ease both;
+    }
+    @keyframes task-in {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .check-wrap {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+    }
+    .check {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      margin: 0;
+      border: 1.5px solid #c9d0c7;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      transition: background 220ms ease, border-color 220ms ease, transform 220ms cubic-bezier(.2,.8,.3,1.4);
+    }
+    .check:hover { border-color: var(--accent); transform: scale(1.08); }
+    .check:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      outline-offset: 3px;
+    }
+    .check:checked {
+      border-color: var(--accent);
+      background: var(--accent);
+      transform: scale(1.04);
+    }
+    .checkmark {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      color: white;
+      opacity: 0;
+      transform: scale(.55) rotate(-18deg);
+      transition: opacity 180ms ease, transform 220ms cubic-bezier(.2,.8,.3,1.4);
+    }
+    .check:checked + .checkmark {
+      opacity: 1;
+      transform: scale(1) rotate(0);
+    }
+    .task-label {
+      flex: 1;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      transition: color 200ms ease;
+    }
+    .task.is-done .task-label {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent);
+    }
+    .delete {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      opacity: 0;
+      transition: color 160ms ease, background 160ms ease, opacity 160ms ease;
+    }
+    .task:hover .delete, .delete:focus-visible { opacity: 1; }
+    .delete:hover { color: #bd5c50; background: color-mix(in srgb, #bd5c50 10%, transparent); }
+
+    .add-form {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-top: 17px;
+      padding: 5px 6px 5px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .add-form:focus-within {
+      border-color: color-mix(in srgb, var(--accent) 70%, var(--line));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+    .plus {
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      color: var(--accent);
+    }
+    .add-input {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .add-input::placeholder { color: var(--muted); opacity: .85; }
+    .add-button {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+    .add-button:hover { background: var(--accent-strong); }
+    .add-button:active { transform: scale(.96); }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 17px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .footer-note { display: flex; align-items: center; gap: 5px; }
+    .clear-done {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .clear-done:hover { color: var(--accent-strong); text-decoration: underline; }
+    .empty {
+      padding: 27px 8px 22px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+    .empty svg { display: block; margin: 0 auto 9px; color: var(--accent); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+    @media (max-width: 480px) {
+      body { padding: 18px 12px; }
+      .app { padding: 23px 19px 17px; border-radius: 18px; }
+      .topline { margin-bottom: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-labelledby="heading">
+    <header class="topline">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="m3.5 8.2 2.8 2.7 6.2-6.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        Daymark
+      </div>
+      <time class="date" id="today"></time>
+    </header>
+
+    <h1 id="heading">A little more done.</h1>
+    <p class="subtitle">Make room for what matters today.</p>
+
+    <section class="progress-card" aria-live="polite" aria-atomic="true">
+      <svg class="progress-ring" viewBox="0 0 34 34" aria-hidden="true">
+        <circle class="ring-track" cx="17" cy="17" r="14"></circle>
+        <circle class="ring-value" id="ring" cx="17" cy="17" r="14"></circle>
+      </svg>
+      <div class="progress-copy">
+        <p class="progress-title" id="progress-title">A fresh start</p>
+        <p class="progress-caption" id="progress-caption">Small steps add up.</p>
+      </div>
+    </section>
+
+    <ul class="task-list" id="task-list" aria-label="Your tasks"></ul>
+    <form class="add-form" id="add-form">
+      <span class="plus" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3.2v9.6M3.2 8h9.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </span>
+      <label class="sr-only" for="new-task">Add a task</label>
+      <input class="add-input" id="new-task" name="task" placeholder="Add a task..." autocomplete="off" maxlength="180">
+      <button class="add-button" type="submit">Add task</button>
+    </form>
+    <footer class="footer">
+      <span class="footer-note">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2m-9 0h10v7H3V7Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Saved on this device
+      </span>
+      <button class="clear-done" id="clear-done" type="button" hidden>Clear completed</button>
+    </footer>
+    <p class="sr-only" id="announcement" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "daymark-tasks-v1";
+      const examples = [
+        { id: "sample-1", text: "Plan the week ahead", done: false },
+        { id: "sample-2", text: "Take a proper lunch break", done: false },
+        { id: "sample-3", text: "Read a few pages", done: false }
+      ];
+      const list = document.getElementById("task-list");
+      const form = document.getElementById("add-form");
+      const input = document.getElementById("new-task");
+      const ring = document.getElementById("ring");
+      const progressTitle = document.getElementById("progress-title");
+      const progressCaption = document.getElementById("progress-caption");
+      const clearDone = document.getElementById("clear-done");
+      const announcement = document.getElementById("announcement");
+      const circumference = 88;
+      let tasks = loadTasks();
+
+      function loadTasks() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved === null) return examples;
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) throw new Error("Stored tasks are not a list.");
+          return parsed.filter(task =>
+            task && typeof task.id === "string" &&
+            typeof task.text === "string" && typeof task.done === "boolean"
+          );
+        } catch (error) {
+          console.error("Could not load saved tasks.", error);
+          return examples;
+        }
+      }
+
+      function saveTasks() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        } catch (error) {
+          console.error("Could not save tasks to localStorage.", error);
+          announcement.textContent = "Your change could not be saved on this device.";
+        }
+      }
+
+      function render() {
+        list.replaceChildren();
+        if (tasks.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "empty";
+          empty.innerHTML = '<svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Nothing on your list. Enjoy the breathing room.';
+          list.append(empty);
+        }
+
+        tasks.forEach(task => {
+          const item = document.createElement("li");
+          item.className = "task" + (task.done ? " is-done" : "");
+
+          const checkWrap = document.createElement("span");
+          checkWrap.className = "check-wrap";
+          const checkbox = document.createElement("input");
+          checkbox.className = "check";
+          checkbox.type = "checkbox";
+          checkbox.checked = task.done;
+          checkbox.setAttribute("aria-label", (task.done ? "Mark incomplete: " : "Complete: ") + task.text);
+          checkbox.addEventListener("change", () => {
+            task.done = checkbox.checked;
+            saveTasks();
+            render();
+            announcement.textContent = task.done ? "Task completed: " + task.text : "Task reopened: " + task.text;
+          });
+          const mark = document.createElement("span");
+          mark.className = "checkmark";
+          mark.setAttribute("aria-hidden", "true");
+          mark.innerHTML = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="m3.5 8.2 2.8 2.7 6.2-6.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          checkWrap.append(checkbox, mark);
+
+          const label = document.createElement("span");
+          label.className = "task-label";
+          label.textContent = task.text;
+
+          const remove = document.createElement("button");
+          remove.className = "delete";
+          remove.type = "button";
+          remove.setAttribute("aria-label", "Delete task: " + task.text);
+          remove.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 4.5h9m-7.8 0 .6 8h4.4l.6-8M6.2 4.5V3.3h3.6v1.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          remove.addEventListener("click", () => {
+            tasks = tasks.filter(entry => entry.id !== task.id);
+            saveTasks();
+            render();
+            announcement.textContent = "Task deleted: " + task.text;
+          });
+
+          item.append(checkWrap, label, remove);
+          list.append(item);
+        });
+
+        const completed = tasks.filter(task => task.done).length;
+        const total = tasks.length;
+        const ratio = total ? completed / total : 0;
+        ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+        clearDone.hidden = completed === 0;
+        if (total === 0) {
+          progressTitle.textContent = "All clear";
+          progressCaption.textContent = "A little breathing room.";
+        } else if (completed === total) {
+          progressTitle.textContent = "Everything is done";
+          progressCaption.textContent = "Look at you, making it happen.";
+        } else {
+          progressTitle.textContent = completed === 0 ? "A fresh start" : completed + " of " + total + " done";
+          progressCaption.textContent = completed === 0 ? "Small steps add up." : (total - completed) + " more to go at your own pace.";
+        }
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) {
+          input.focus();
+          return;
+        }
+        tasks.push({ id: (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2), text, done: false });
+        saveTasks();
+        render();
+        input.value = "";
+        input.focus();
+        announcement.textContent = "Task added: " + text;
+      });
+
+      clearDone.addEventListener("click", () => {
+        const removed = tasks.filter(task => task.done).length;
+        tasks = tasks.filter(task => !task.done);
+        saveTasks();
+        render();
+        announcement.textContent = removed + (removed === 1 ? " completed task cleared." : " completed tasks cleared.");
+      });
+
+      const today = new Date();
+      document.getElementById("today").textContent = new Intl.DateTimeFormat(undefined, {
+        weekday: "short", month: "short", day: "numeric"
+      }).format(today);
+      document.getElementById("today").dateTime = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+      ].join("-");
+      render();
+    })();
+  </script>
+</body>
+</html>
