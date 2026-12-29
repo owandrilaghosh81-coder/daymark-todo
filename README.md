@@ -2,6 +2,10 @@
 
 A small, single-file to-do app for making room for what matters today.
 
+[Open the live app](https://owandrilaghosh81-coder.github.io/daymark-todo/)
+
+![Daymark app preview](preview.png)
+
 ## Use it
 
 Open `index.html` in a modern browser. No server, installation, build step, or external dependencies are required.
